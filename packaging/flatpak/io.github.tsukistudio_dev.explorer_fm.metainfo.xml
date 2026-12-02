@@ -20,27 +20,28 @@
     <p>Explorer is free. If it is useful to you, you can support its development with a pay-what-you-want donation.</p>
   </description>
   <launchable type="desktop-id">io.github.tsukistudio_dev.explorer_fm.desktop</launchable>
-  <url type="homepage">https://github.com/tsukistudio-dev/explorer-fm</url>
-  <url type="bugtracker">https://github.com/tsukistudio-dev/explorer-fm/issues</url>
+  <url type="homepage">https://github.com/tsukistudio-dev/explorer_fm</url>
+  <url type="bugtracker">https://github.com/tsukistudio-dev/explorer_fm/issues</url>
   <url type="donation">https://ko-fi.com/mostafaamin</url>
   <screenshots>
     <screenshot type="default">
       <caption>Details view in the dark theme</caption>
-      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer-fm/main/packaging/flatpak/screenshots/1-dark-details.png</image>
+      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer_fm/main/packaging/flatpak/screenshots/1-dark-details.png</image>
     </screenshot>
     <screenshot>
       <caption>Thumbnails in the light theme</caption>
-      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer-fm/main/packaging/flatpak/screenshots/2-light-thumbnails.png</image>
+      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer_fm/main/packaging/flatpak/screenshots/2-light-thumbnails.png</image>
     </screenshot>
     <screenshot>
       <caption>Preview pane</caption>
-      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer-fm/main/packaging/flatpak/screenshots/3-preview.png</image>
+      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer_fm/main/packaging/flatpak/screenshots/3-preview.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
   <categories><category>System</category><category>FileTools</category><category>FileManager</category></categories>
   <supports><control>pointing</control><control>keyboard</control></supports>
   <releases>
+    <release version="0.1.1" date="2026-12-03"><description><p>Flatpak packaging, Trash fix inside the Flatpak sandbox, and cleaner drive list.</p></description></release>
     <release version="0.1.0" date="2026-12-02"><description><p>First release.</p></description></release>
   </releases>
 </component>
