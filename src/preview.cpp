@@ -95,7 +95,13 @@ void PreviewWidget::renderPreview(const QString &path) {
     }
     if (cat == "archive" && sfx != "iso" && sfx != "deb" && sfx != "rpm" && sfx != "appimage" && sfx != "dmg") {
         QStringList args; QString prog;
-        if (sfx == "zip") { prog = "unzip"; args = {"-l", path}; } else if (sfx == "7z" || sfx == "rar") { prog = "7z"; args = {"l", path}; } else { prog = "tar"; args = {"-tf", path}; }
+        if (sfx == "zip") {
+#ifdef Q_OS_WIN
+            prog = "tar"; args = {"-tf", path};
+#else
+            prog = "unzip"; args = {"-l", path};
+#endif
+        } else if (sfx == "7z" || sfx == "rar") { prog = "7z"; args = {"l", path}; } else { prog = "tar"; args = {"-tf", path}; }
         if (QStandardPaths::findExecutable(prog).isEmpty()) { m_note->setText(tr("Archive preview needs '%1' installed.").arg(prog)); m_stack->setCurrentWidget(m_note); return; }
         m_text->setPlainText(tr("Reading archive...")); m_stack->setCurrentWidget(m_text);
         auto *pr = new QProcess(this);

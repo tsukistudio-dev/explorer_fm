@@ -85,7 +85,7 @@ bool FileOps::restoreOne(const QString &trashed, QString *restoredTo) {
     for (auto &l : QString::fromUtf8(f.readAll()).split('\n')) if (l.startsWith("Path=")) orig = QUrl::fromPercentEncoding(l.mid(5).toUtf8());
     f.close();
     if (orig.isEmpty()) return false;
-    if (!orig.startsWith('/')) orig = QDir::cleanPath(fi.absolutePath() + "/../../../" + orig);
+    if (!QDir::isAbsolutePath(orig)) orig = QDir::cleanPath(fi.absolutePath() + "/../../../" + orig);
     QDir().mkpath(QFileInfo(orig).absolutePath());
     QString dest = orig;
     if (QFileInfo::exists(dest) || QFileInfo(dest).isSymLink()) dest = QFileInfo(orig).absolutePath() + "/" + uniqueName(QFileInfo(orig).absolutePath(), QFileInfo(orig).fileName(), " (restored)");

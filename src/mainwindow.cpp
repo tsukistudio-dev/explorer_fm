@@ -665,7 +665,11 @@ void MainWindow::drivesAction(const QString &dev, const QString &verb, const QSt
 void MainWindow::compress(const QStringList &paths) {
     if (paths.isEmpty()) return; QFileInfo f0(paths[0]); QString dir = f0.absolutePath();
     QString base = paths.size() == 1 ? (f0.isDir() || f0.completeBaseName().isEmpty() ? f0.fileName() : f0.completeBaseName()) : tr("Archive");
+    #ifdef Q_OS_WIN
+    bool zip = true;
+#else
     bool zip = !QStandardPaths::findExecutable("zip").isEmpty();
+#endif
     QString out = dir + "/" + FileOps::uniqueName(dir, base + (zip ? ".zip" : ".tar.gz"), " (2)");
     QStringList names; for (auto &p : paths) names << QFileInfo(p).fileName();
     auto *pr = new QProcess(this); pr->setWorkingDirectory(dir);
@@ -673,6 +677,9 @@ void MainWindow::compress(const QStringList &paths) {
     connect(pr, &QProcess::finished, this, [=](int code) { m_prog->hide(); m_progLbl->hide(); m_prog->setRange(0, 100);
         if (code != 0) { QFile::remove(out); QMessageBox::warning(this, tr("Compress"), tr("Compression failed:\n%1").arg(QString::fromLocal8Bit(pr->readAllStandardError()))); } else { toast(tr("Created %1").arg(QFileInfo(out).fileName())); cur()->refresh(); }
         pr->deleteLater(); });
+    #ifdef Q_OS_WIN
+    if (zip) pr->start("tar", QStringList{"-a", "-cf", out} + names); else
+#endif
     if (zip) pr->start("zip", QStringList{"-r", "-q", out} + names); else pr->start("tar", QStringList{"-czf", out} + names);
 }
 void MainWindow::extract(const QStringList &paths, bool toFolder) {
@@ -680,7 +687,13 @@ void MainWindow::extract(const QStringList &paths, bool toFolder) {
         QFileInfo fi(p); QString dir = fi.absolutePath(), sfx = fi.suffix().toLower(), dest = dir;
         if (toFolder) { QString b = fi.fileName(); for (auto s : {".tar.gz", ".tar.xz", ".tar.bz2", ".tar.zst", ".tgz", ".zip", ".7z", ".rar", ".tar"}) if (b.endsWith(s)) { b.chop(QString(s).size()); break; } dest = dir + "/" + FileOps::uniqueName(dir, b, " (2)"); QDir().mkpath(dest); }
         QString prog; QStringList args;
-        if (sfx == "zip") { prog = "unzip"; args = {"-n", "-q", p, "-d", dest}; } else if (sfx == "7z" || sfx == "rar") { prog = "7z"; args = {"x", "-y", "-o" + dest, p}; } else { prog = "tar"; args = {"-xf", p, "-C", dest}; }
+        if (sfx == "zip") {
+#ifdef Q_OS_WIN
+            prog = "tar"; args = {"-xf", QDir::toNativeSeparators(p), "-C", QDir::toNativeSeparators(dest)};
+#else
+            prog = "unzip"; args = {"-n", "-q", p, "-d", dest};
+#endif
+        } else if (sfx == "7z" || sfx == "rar") { prog = "7z"; args = {"x", "-y", "-o" + dest, p}; } else { prog = "tar"; args = {"-xf", p, "-C", dest}; }
         if (QStandardPaths::findExecutable(prog).isEmpty()) { QMessageBox::information(this, tr("Extract"), tr("'%1' is required to extract this archive but is not installed.").arg(prog)); continue; }
         auto *pr = new QProcess(this); m_progLbl->setText(tr("Extracting")); m_progLbl->show(); m_prog->setRange(0, 0); m_prog->show();
         connect(pr, &QProcess::finished, this, [=](int code) { m_prog->hide(); m_progLbl->hide(); m_prog->setRange(0, 100); if (code != 0) QMessageBox::warning(this, tr("Extract"), tr("Extraction failed:\n%1").arg(QString::fromLocal8Bit(pr->readAllStandardError() + pr->readAllStandardOutput()))); else { toast(tr("Extracted")); cur()->refresh(); } pr->deleteLater(); });

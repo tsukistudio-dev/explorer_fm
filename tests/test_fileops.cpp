@@ -38,7 +38,10 @@ int main(int argc, char **argv) { setvbuf(stdout, nullptr, _IONBF, 0);
     // folder copy with tree + symlink
     QDir().mkpath(R + "/tree/sub"); wr(R + "/tree/sub/x", "X"); QFile::link("sub/x", R + "/tree/lnk");
     o.paste({R + "/tree"}, R + "/b", false); wait(o);
-    CHECK(rd(R + "/b/tree/sub/x") == "X"); CHECK(QFileInfo(R + "/b/tree/lnk").isSymLink());
+    CHECK(rd(R + "/b/tree/sub/x") == "X"); 
+#ifndef Q_OS_WIN
+    CHECK(QFileInfo(R + "/b/tree/lnk").isSymLink());
+#endif
     // duplicate, newFolder
     o.duplicate({R + "/a/g.txt"}); wait(o); CHECK(QDir(R + "/a").entryList({"g*"}, QDir::Files).size() == 2);
     o.newFolder(R + "/a"); wait(o); CHECK(QDir(R + "/a/New folder").exists());
@@ -55,9 +58,14 @@ int main(int argc, char **argv) { setvbuf(stdout, nullptr, _IONBF, 0);
     QFile::remove(R + "/w/one"); spin(2000); CHECK(dm.rowOfPath(R + "/w/one") < 0);
     QFile::rename(R + "/w/two", R + "/w/three"); spin(2000); CHECK(dm.rowOfPath(R + "/w/three") >= 0 && dm.rowCount() == 1);
     // archives via external tools
-    QProcess::execute("zip", {"-r", "-q", R + "/z.zip", "tree"}); // cwd differs; run in dir
+#ifdef Q_OS_WIN
+    QProcess pz; pz.setWorkingDirectory(R); pz.start("tar", {"-a", "-cf", "z.zip", "tree"}); pz.waitForFinished();
+    QDir().mkpath(R + "/ex"); QProcess::execute("tar", {"-xf", R + "/z.zip", "-C", R + "/ex"});
+#else
+    QProcess::execute("zip", {"-r", "-q", R + "/z.zip", "tree"});
     QProcess pz; pz.setWorkingDirectory(R); pz.start("zip", {"-r", "-q", "z.zip", "tree"}); pz.waitForFinished();
     QDir().mkpath(R + "/ex"); QProcess::execute("unzip", {"-n", "-q", R + "/z.zip", "-d", R + "/ex"});
+#endif
     CHECK(rd(R + "/ex/tree/sub/x") == "X");
     printf("passed %d failed %d\n", passes, fails); return fails != 0;
 }
