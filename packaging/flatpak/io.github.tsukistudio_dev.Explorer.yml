@@ -1,0 +1,25 @@
+app-id: io.github.tsukistudio_dev.Explorer
+runtime: org.kde.Platform
+runtime-version: '6.10'
+sdk: org.kde.Sdk
+command: explorer-fm
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # A file manager must see the user's files. No network access is requested.
+  - --filesystem=host
+modules:
+  - name: explorer-fm
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    sources:
+      - type: dir
+        path: ../..
+    post-install:
+      - install -Dm644 packaging/flatpak/io.github.tsukistudio_dev.Explorer.desktop /app/share/applications/io.github.tsukistudio_dev.Explorer.desktop
+      - install -Dm644 packaging/flatpak/io.github.tsukistudio_dev.Explorer.metainfo.xml /app/share/metainfo/io.github.tsukistudio_dev.Explorer.metainfo.xml
+      - install -Dm644 packaging/explorer-fm.svg /app/share/icons/hicolor/scalable/apps/io.github.tsukistudio_dev.Explorer.svg
+      - rm -f /app/share/applications/explorer-fm.desktop /app/share/icons/hicolor/scalable/apps/explorer-fm.svg

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.tsukistudio_dev.Explorer</id>
+  <name>Explorer</name>
+  <summary>Windows 11-style file explorer, offline, no telemetry</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.tsukistudio_dev"><name>Tsuki Studio</name></developer>
+  <description>
+    <p>Explorer is a fast, native file manager with the layout people know from Windows 11: tabs, a breadcrumb address bar, a command bar, a details pane and a preview pane. It works fully offline and has no telemetry and no network code.</p>
+    <p>Features:</p>
+    <ul>
+      <li>Tabs with duplicate, reopen and session restore</li>
+      <li>Breadcrumb and editable address bar, search by name, type, size, date and contents</li>
+      <li>8 view modes with cached thumbnails</li>
+      <li>Copy, move and trash with undo and redo, a conflict dialog and a progress panel</li>
+      <li>Preview pane and Quick Look with the Space key</li>
+      <li>Dark and light themes, accent colour, Arabic interface with right-to-left layout</li>
+    </ul>
+    <p>Explorer is free. If it is useful to you, you can support its development with a pay-what-you-want donation.</p>
+  </description>
+  <launchable type="desktop-id">io.github.tsukistudio_dev.Explorer.desktop</launchable>
+  <url type="homepage">https://github.com/tsukistudio-dev/explorer-fm</url>
+  <url type="bugtracker">https://github.com/tsukistudio-dev/explorer-fm/issues</url>
+  <url type="donation">https://tsukistudio.gumroad.com/l/explorer-fm</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Details view in the dark theme</caption>
+      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer-fm/main/packaging/flatpak/screenshots/1-dark-details.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Thumbnails in the light theme</caption>
+      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer-fm/main/packaging/flatpak/screenshots/2-light-thumbnails.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Preview pane</caption>
+      <image>https://raw.githubusercontent.com/tsukistudio-dev/explorer-fm/main/packaging/flatpak/screenshots/3-preview.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <categories><category>System</category><category>FileTools</category><category>FileManager</category></categories>
+  <supports><control>pointing</control><control>keyboard</control></supports>
+  <releases>
+    <release version="0.1.0" date="2026-12-02"><description><p>First release.</p></description></release>
+  </releases>
+</component>

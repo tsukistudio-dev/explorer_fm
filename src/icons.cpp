@@ -9,8 +9,14 @@ QString humanSize(qint64 b) {
     do { v /= 1024; ++i; } while (v >= 1024 && i < 4);
     return QString::number(v, 'f', v < 10 ? 2 : (v < 100 ? 1 : 0)) + " " + u[i];
 }
-QString trashFilesDir() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/Trash/files"; }
-QString trashInfoDir() { return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/Trash/info"; }
+// Under Flatpak the app data dir is sandboxed, so use the real (host) data dir for the shared freedesktop Trash.
+static QString trashBase() {
+    QByteArray h = qgetenv("HOST_XDG_DATA_HOME"); if (!h.isEmpty()) return QString::fromLocal8Bit(h);
+    if (qEnvironmentVariableIsSet("FLATPAK_ID")) return QDir::homePath() + "/.local/share";
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+}
+QString trashFilesDir() { return trashBase() + "/Trash/files"; }
+QString trashInfoDir() { return trashBase() + "/Trash/info"; }
 bool isInTrash(const QString &p) { return p.startsWith(trashFilesDir()); }
 
 // ---------------- line glyphs (own drawings, 24x24 grid) ----------------

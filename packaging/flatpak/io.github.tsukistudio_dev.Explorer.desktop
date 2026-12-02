@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Explorer
+GenericName=File Explorer
+Comment=Windows 11-style file explorer, offline and no telemetry
+Exec=explorer-fm %U
+Icon=io.github.tsukistudio_dev.Explorer
+Terminal=false
+Categories=System;FileTools;FileManager;Qt;
+MimeType=inode/directory;
+StartupNotify=true
+Keywords=files;folders;explorer;browser;
