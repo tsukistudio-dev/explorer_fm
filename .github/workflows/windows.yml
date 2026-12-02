@@ -1,0 +1,56 @@
+name: windows-build
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows-port]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.*'
+          arch: win64_mingw
+          tools: 'tools_mingw1310'
+          modules: 'qtpdf'
+          cache: true
+      - name: Configure and build
+        shell: bash
+        run: |
+          export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+          cmake --build build
+      - name: Run tests
+        shell: bash
+        run: |
+          export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
+          QT_QPA_PLATFORM=offscreen ./build/test_fileops.exe 2>&1 | tail -30
+      - name: Package
+        shell: bash
+        run: |
+          export PATH="$IQTA_TOOLS/mingw1310_64/bin:$PATH"
+          mkdir -p dist/Explorer
+          cp build/explorer.exe dist/Explorer/explorer-fm.exe
+          cd dist/Explorer
+          windeployqt6 --release --no-translations --no-system-d3d-compiler --no-opengl-sw explorer-fm.exe || windeployqt --release explorer-fm.exe
+          cd ..
+          7z a -tzip ../explorer-fm-0.1.0-windows-x64.zip Explorer
+      - name: Smoke screenshot
+        shell: bash
+        run: |
+          cd dist/Explorer
+          QT_QPA_PLATFORM=offscreen ./explorer-fm.exe --no-session --shot ../../shot.png --size 1200x750 "C:/" && ls -l ../../shot.png || echo "screenshot failed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            explorer-fm-0.1.0-windows-x64.zip
+            shot.png
+      - name: Attach to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v0.1.0 explorer-fm-0.1.0-windows-x64.zip --clobber
