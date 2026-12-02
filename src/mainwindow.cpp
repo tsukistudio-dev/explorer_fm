@@ -482,7 +482,7 @@ void MainWindow::openWith(const QString &path, const QString &desktopFile) {
 }
 void MainWindow::openTerminal(const QString &dir) {
 #ifdef Q_OS_WIN
-    { QProcess p; p.setProgram("cmd.exe"); p.setWorkingDirectory(QDir::toNativeSeparators(dir)); p.setCreateProcessArgumentsModifier([](QProcess::CreateProcessArguments *a) { a->flags |= CREATE_NEW_CONSOLE; a->flags &= ~CREATE_NO_WINDOW; }); p.setArguments({"/K"}); if (p.startDetached()) return; }
+    if (QProcess::startDetached("cmd.exe", {"/c", "start", "cmd.exe", "/K"}, QDir::toNativeSeparators(dir))) return;
     return;
 #endif
     QStringList cands; QString env = qEnvironmentVariable("TERMINAL"); if (!env.isEmpty()) cands << env;
