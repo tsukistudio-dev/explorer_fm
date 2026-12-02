@@ -19,6 +19,7 @@ modules:
       - type: dir
         path: ../..
     post-install:
+      - mv /app/bin/explorer /app/bin/explorer-fm
       - install -Dm644 packaging/flatpak/io.github.tsukistudio_dev.Explorer.desktop /app/share/applications/io.github.tsukistudio_dev.Explorer.desktop
       - install -Dm644 packaging/flatpak/io.github.tsukistudio_dev.Explorer.metainfo.xml /app/share/metainfo/io.github.tsukistudio_dev.Explorer.metainfo.xml
       - install -Dm644 packaging/explorer-fm.svg /app/share/icons/hicolor/scalable/apps/io.github.tsukistudio_dev.Explorer.svg
