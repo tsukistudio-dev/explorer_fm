@@ -109,7 +109,7 @@ void Sidebar::rebuild() {
             if (seen.contains(root)) continue;
             if (QStringList{"tmpfs","devtmpfs","proc","sysfs","overlay","squashfs","cgroup2","devpts","securityfs","pstore","bpf","tracefs","debugfs","fusectl","configfs","mqueue","hugetlbfs","autofs","binfmt_misc","efivarfs","ramfs","rpc_pipefs","nsfs"}.contains(fs)) continue;
             if (QFileInfo(root).fileName().startsWith(".")) continue;
-            if (root.startsWith("/sys") || root.startsWith("/proc") || root.startsWith("/dev") || root.startsWith("/snap") || root.startsWith("/run/user") || root == "/boot" || root == "/boot/efi" || root.startsWith("/var/lib/docker") || root.startsWith("/etc/")) continue;
+            if (root.startsWith("/sys") || root.startsWith("/proc") || root.startsWith("/dev") || root.startsWith("/snap") || root.startsWith("/run/user") || root == "/boot" || root == "/boot/efi" || root.startsWith("/var/lib/docker") || root.startsWith("/etc/") || isSandboxMount(root)) continue;
             bool net = QStringList{"nfs","nfs4","cifs","smb3","smbfs","sshfs","fuse.sshfs","davfs","fuse.gvfsd-fuse","9p","ceph"}.contains(fs) || fs.startsWith("fuse.rclone");
             if (net) continue;
             seen << root;

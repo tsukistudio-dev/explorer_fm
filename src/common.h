@@ -66,3 +66,6 @@ private:
     QSet<QString> pending;
     QThreadPool pool;
 };
+
+// Skips mounts that only exist inside a Flatpak sandbox (runtime, /run/host binds), so they do not clutter the drive list.
+bool isSandboxMount(const QString &root);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.tsukistudio_dev.Explorer</id>
+  <id>io.github.tsukistudio_dev.explorer_fm</id>
   <name>Explorer</name>
   <summary>Windows 11-style file explorer, offline, no telemetry</summary>
   <metadata_license>CC0-1.0</metadata_license>
@@ -19,7 +19,7 @@
     </ul>
     <p>Explorer is free. If it is useful to you, you can support its development with a pay-what-you-want donation.</p>
   </description>
-  <launchable type="desktop-id">io.github.tsukistudio_dev.Explorer.desktop</launchable>
+  <launchable type="desktop-id">io.github.tsukistudio_dev.explorer_fm.desktop</launchable>
   <url type="homepage">https://github.com/tsukistudio-dev/explorer-fm</url>
   <url type="bugtracker">https://github.com/tsukistudio-dev/explorer-fm/issues</url>
   <url type="donation">https://tsukistudio.gumroad.com/l/explorer-fm</url>

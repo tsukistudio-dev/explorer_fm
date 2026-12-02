@@ -227,7 +227,7 @@ void FolderView::showThisPC() {
 #endif
         if (QStringList{"tmpfs","devtmpfs","proc","sysfs","overlay","squashfs","cgroup2","devpts","securityfs","pstore","bpf","tracefs","debugfs","fusectl","configfs","mqueue","hugetlbfs","autofs","binfmt_misc","efivarfs"}.contains(fs)) continue;
         if (QFileInfo(si.rootPath()).fileName().startsWith(".")) continue;
-        if (si.rootPath().startsWith("/sys") || si.rootPath().startsWith("/proc") || si.rootPath().startsWith("/dev") || si.rootPath().startsWith("/snap")) continue;
+        if (si.rootPath().startsWith("/sys") || si.rootPath().startsWith("/proc") || si.rootPath().startsWith("/dev") || si.rootPath().startsWith("/snap") || isSandboxMount(si.rootPath())) continue;
         Entry e; e.path = si.rootPath(); e.name = si.displayName().isEmpty() || si.displayName() == si.rootPath() ? (si.rootPath() == "/" ? tr("File System") : si.rootPath()) : si.displayName();
         e.isDir = true; e.size = si.bytesTotal(); e.type = tr("%1 free of %2 (%3)").arg(humanSize(si.bytesAvailable()), humanSize(si.bytesTotal()), fs);
         e.mtime = QDateTime::currentDateTime(); v << e;

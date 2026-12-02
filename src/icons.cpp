@@ -239,3 +239,10 @@ QIcon Thumbs::get(const Entry &e) {
     });
     return QIcon();
 }
+
+bool isSandboxMount(const QString &root) {
+    if (!qEnvironmentVariableIsSet("FLATPAK_ID")) return false;
+    for (const char *p : {"/run/host", "/run/flatpak", "/run/gvfs", "/app", "/usr", "/etc", "/var", "/lib", "/lib64", "/bin", "/sbin"})
+        if (root == QLatin1String(p) || root.startsWith(QLatin1String(p) + "/")) return true;
+    return false;
+}
