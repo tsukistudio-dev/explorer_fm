@@ -1,0 +1,55 @@
+name: flatpak-build
+on:
+  workflow_dispatch:
+  push:
+    branches: [flatpak]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install flatpak tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak flatpak-builder imagemagick appstream
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      - name: Pick newest KDE runtime
+        run: |
+          flatpak remote-ls --user flathub --runtime --columns=application,branch | grep '^org.kde.Platform' | awk '{print $2}' | grep -E '^6\.[0-9]+$' | sort -V | tail -3 | tee /tmp/branches
+          B=$(tail -1 /tmp/branches); echo "RT=$B" >> $GITHUB_ENV
+          sed -i "s/runtime-version: .*/runtime-version: '$B'/" packaging/flatpak/io.github.tsukistudio_dev.Explorer.yml
+      - name: Build flatpak
+        run: |
+          flatpak-builder --user --install-deps-from=flathub --force-clean --install --repo=repo build-dir packaging/flatpak/io.github.tsukistudio_dev.Explorer.yml 2>&1 | tail -60
+          flatpak build-bundle repo explorer-fm.flatpak io.github.tsukistudio_dev.Explorer
+          ls -l explorer-fm.flatpak
+          flatpak list --user | grep -i explorer
+      - name: Lint (manifest, appstream, desktop)
+        continue-on-error: true
+        run: |
+          flatpak install --user -y flathub org.flatpak.Builder
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest packaging/flatpak/io.github.tsukistudio_dev.Explorer.yml || true
+          flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo || true
+          flatpak run --command=appstreamcli org.flatpak.Builder validate --no-net packaging/flatpak/io.github.tsukistudio_dev.Explorer.metainfo.xml || true
+      - name: Run sandboxed app, tests and screenshots
+        run: |
+          D=/tmp/demo; mkdir -p $D/Documents $D/Projects $D/Music $D/Photos $D/Downloads
+          for i in 1 2 3 4 5 6 7 8; do convert -size 800x600 gradient:"hsl($((i*40)),70%,60%)-hsl($((i*40+90)),70%,30%)" $D/Photos/photo-0$i.jpg; done
+          for n in budget notes todo; do printf 'Sample text for %s\nLine two\n' $n > $D/Documents/$n.txt; done
+          printf 'hello\n' > $D/Projects/readme.md; printf 'a,b\n1,2\n' > $D/Documents/table.csv
+          head -c 3000000 /dev/zero > $D/Downloads/archive.bin; head -c 150000 /dev/zero > $D/Downloads/installer.bin
+          cp $D/Photos/photo-01.jpg $D/Documents/cover.jpg
+          mkdir -p shots
+          RUN="flatpak run --filesystem=/tmp/demo --filesystem=$PWD/shots --env=QT_QPA_PLATFORM=offscreen --command=explorer-fm io.github.tsukistudio_dev.Explorer"
+          $RUN --config /tmp/cfg1 --no-session --theme dark --view 3 --size 1280x800 --shot $PWD/shots/1-dark-details.png /tmp/demo/Documents || true
+          $RUN --config /tmp/cfg2 --no-session --theme light --view 0 --size 1280x800 --shot $PWD/shots/2-light-thumbnails.png /tmp/demo/Photos || true
+          $RUN --config /tmp/cfg3 --no-session --theme dark --view 3 --panel 2 --select cover.jpg --size 1280x800 --shot $PWD/shots/3-preview.png /tmp/demo/Documents || true
+          ls -l shots
+          # trash path check inside sandbox
+          flatpak run --command=sh io.github.tsukistudio_dev.Explorer -c 'echo HOME=$HOME FLATPAK_ID=$FLATPAK_ID HOST_XDG_DATA_HOME=$HOST_XDG_DATA_HOME; ls /app/bin /app/share/applications /app/share/metainfo /app/share/icons/hicolor/scalable/apps' | tee shots/sandbox-info.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flatpak
+          path: |
+            explorer-fm.flatpak
+            shots/*
