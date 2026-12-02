@@ -40,7 +40,8 @@ jobs:
           head -c 3000000 /dev/zero > $D/Downloads/archive.bin; head -c 150000 /dev/zero > $D/Downloads/installer.bin
           cp $D/Photos/photo-01.jpg $D/Documents/cover.jpg
           mkdir -p shots
-          RUN="flatpak run --filesystem=/tmp/demo --filesystem=$PWD/shots --env=QT_QPA_PLATFORM=offscreen --command=explorer-fm io.github.tsukistudio_dev.explorer_fm"
+          for n in 1 2 3; do mkdir -p /tmp/cfg$n/explorer; printf '[General]\nhiddenSections=thispc, network\npinned=/tmp/demo/Documents, /tmp/demo/Photos, /tmp/demo/Projects, /tmp/demo/Music, /tmp/demo/Downloads\n' > /tmp/cfg$n/explorer/explorer.conf; done
+          RUN="flatpak run --filesystem=/tmp/demo --filesystem=/tmp/cfg1 --filesystem=/tmp/cfg2 --filesystem=/tmp/cfg3 --filesystem=$PWD/shots --env=QT_QPA_PLATFORM=offscreen --command=explorer-fm io.github.tsukistudio_dev.explorer_fm"
           $RUN --config /tmp/cfg1 --no-session --theme dark --view 5 --size 1280x800 --shot $PWD/shots/1-dark-details.png /tmp/demo/Documents || true
           $RUN --config /tmp/cfg2 --no-session --theme light --view 0 --size 1280x800 --shot $PWD/shots/2-light-thumbnails.png /tmp/demo/Photos || true
           $RUN --config /tmp/cfg3 --no-session --theme dark --view 5 --panel 2 --select cover.jpg --size 1280x800 --shot $PWD/shots/3-preview.png /tmp/demo/Documents || true
