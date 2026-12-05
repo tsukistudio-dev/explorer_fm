@@ -21,4 +21,4 @@ Handy flags: `--theme dark|light --view 0-7 --lang ar|en --config DIR --no-sessi
 See the project status report: no dual-pane/split view, no grouping, no tab drag-out, media preview is thumbnail only, Arabic translation is partial, only mounted drives are listed.
 
 ## Support
-Explorer is free. If it is useful to you, you can support development on Ko-fi: https://ko-fi.com/mostafaamin
+Explorer is free. If it is useful to you, you can support development on Ko-fi: https://ko-fi.com/tsukistudio
